@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MODELCONVERTER AI — BUSINESS TO DATABASE, INSTANTLY</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════════════ */
+:root {
+  --espresso:    #1A0A03;
+  --roast:       #2E1208;
+  --deep:        #4A2010;
+  --brown:       #6B3E1B;
+  --mid:         #8B5A2B;
+  --warm:        #A67845;
+  --caramel:     #C4935A;
+  --gold:        #D4A853;
+  --parchment:   #E8D5B0;
+  --cream:       #F5ECD7;
+  --ivory:       #FAF6EF;
+  --text:        #F0E4CC;
+  --text-dim:    #B89870;
+  --text-muted:  #7A5A3A;
+  --border:      rgba(180,130,70,0.18);
+  --border-warm: rgba(212,168,83,0.35);
+  --glow:        rgba(212,168,83,0.12);
+  --display:     'Cormorant Garamond', serif;
+  --mono:        'DM Mono', monospace;
+  --body:        'Nunito', sans-serif;
+  --r:           10px;
+  --r-lg:        20px;
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--espresso);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ═══════════════════════════════════════════════
+   GRAIN OVERLAY
+═══════════════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+/* Warm radial vignette */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(107,62,27,0.18) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 40% at 80% 100%, rgba(74,32,16,0.25) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 50% at 10% 80%, rgba(46,18,8,0.3) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════
+   FLOATING PARTICLES
+═══════════════════════════════════════════════ */
+#particles {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(100vh) rotate(0deg); opacity:0; }
+  10%  { opacity: 0.25; }
+  90%  { opacity: 0.08; }
+  100% { transform: translateY(-100px) rotate(720deg); opacity:0; }
+}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 18px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(26,10,3,0.97), rgba(26,10,3,0.6));
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid var(--border);
+  transition: all 0.4s ease;
+}
+nav.scrolled {
+  padding: 12px 48px;
+  background: rgba(26,10,3,0.98);
+  box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer;
+}
+.logo-gem {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--gold), var(--caramel));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 1.1rem; font-weight: 700;
+  color: var(--espresso); letter-spacing: -1px;
+  box-shadow: 0 4px 20px rgba(212,168,83,0.35);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.logo-gem:hover { transform: rotate(-5deg) scale(1.08); box-shadow: 0 6px 28px rgba(212,168,83,0.5); }
+.logo-text {
+  font-family: var(--display); font-size: 1.3rem; font-weight: 600;
+  letter-spacing: 1.5px; color: var(--cream);
+  text-transform: uppercase;
+}
+.logo-text span { color: var(--gold); }
+
+.nav-links {
+  display: flex; gap: 6px; list-style: none;
+}
+.nav-links li a {
+  text-decoration: none; color: var(--text-dim);
+  font-size: 0.85rem; font-weight: 600; letter-spacing: 0.3px;
+  padding: 8px 16px; border-radius: 8px;
+  transition: all 0.25s; display: block;
+}
+.nav-links li a:hover,
+.nav-links li a.active {
+  color: var(--cream); background: rgba(212,168,83,0.12);
+}
+.nav-links li a.active { color: var(--gold); }
+
+.nav-cta {
+  background: linear-gradient(135deg, var(--brown), var(--mid));
+  color: var(--cream) !important;
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 2px 16px rgba(107,62,27,0.4);
+}
+.nav-cta:hover {
+  background: linear-gradient(135deg, var(--mid), var(--caramel)) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 24px rgba(107,62,27,0.6) !important;
+}
+
+/* Mobile nav */
+.hamburger { display:none; background:none; border:none; cursor:pointer; padding:8px; }
+.hamburger span {
+  display:block; width:24px; height:2px;
+  background:var(--caramel); margin:5px 0;
+  transition: all 0.3s;
+}
+.mobile-menu {
+  display:none; position:fixed; top:72px; left:0; right:0; z-index:999;
+  background:rgba(26,10,3,0.98); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:20px 24px; flex-direction:column; gap:4px;
+}
+.mobile-menu a {
+  color:var(--text-dim); text-decoration:none; font-size:0.9rem;
+  padding:12px 16px; border-radius:8px; display:block;
+  transition:all 0.2s;
+}
+.mobile-menu a:hover { color:var(--gold); background:rgba(212,168,83,0.08); }
+@media (max-width:768px) {
+  nav { padding:14px 20px; }
+  .nav-links { display:none; }
+  .hamburger { display:block; }
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE SYSTEM
+═══════════════════════════════════════════════ */
+.page {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: none;
+  animation: pageIn 0.6s cubic-bezier(0.25,0.46,0.45,0.94) forwards;
+}
+.page.active { display: block; }
+@keyframes pageIn {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════════════ */
+.reveal {
+  opacity: 0; transform: translateY(36px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ═══════════════════════════════════════════════
+   SECTION CONTAINERS
+═══════════════════════════════════════════════ */
+.container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+.section { padding: 100px 0; }
+.section-sm { padding: 60px 0; }
+
+/* Section tag */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 20px;
+}
+.eyebrow::before {
+  content: ''; width: 28px; height: 1px; background: var(--gold);
+}
+
+/* Headings */
+.h-display {
+  font-family: var(--display);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 600; line-height: 1.05;
+  letter-spacing: 1px; color: var(--cream);
+  text-transform: uppercase;
+}
+.h-display em { font-style: italic; color: var(--gold); }
+.h-section {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 600; letter-spacing: -0.8px; color: var(--cream);
+  line-height: 1.15;
+}
+.h-section em { font-style: italic; color: var(--gold); }
+
+/* Dividers */
+.ornament {
+  text-align: center; color: var(--gold);
+  font-size: 1.4rem; letter-spacing: 8px;
+  opacity: 0.5; margin: 40px 0;
+}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--body); font-weight: 700; font-size: 0.88rem;
+  letter-spacing: 0.2px; padding: 14px 28px;
+  border-radius: 10px; border: none; cursor: pointer;
+  text-decoration: none; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--brown) 0%, var(--caramel) 100%);
+  color: var(--cream);
+  box-shadow: 0 4px 24px rgba(107,62,27,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.btn-primary:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 40px rgba(107,62,27,0.65), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.btn-outline {
+  background: transparent; color: var(--cream);
+  border: 1.5px solid var(--border-warm);
+}
+.btn-outline:hover {
+  background: var(--glow); border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--caramel) 100%);
+  color: var(--espresso); font-weight: 700;
+  box-shadow: 0 4px 24px rgba(212,168,83,0.4);
+}
+.btn-gold:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 10px 40px rgba(212,168,83,0.55);
+}
+.btn-arrow::after { content: '→'; font-size: 1rem; transition: transform 0.2s; }
+.btn-arrow:hover::after { transform: translateX(4px); }
+
+/* ═══════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════ */
+.card {
+  background: linear-gradient(145deg, rgba(46,18,8,0.8) 0%, rgba(26,10,3,0.6) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 32px;
+  transition: all 0.4s ease;
+  backdrop-filter: blur(12px);
+}
+.card:hover {
+  border-color: var(--border-warm);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,168,83,0.08);
+}
+.card-icon {
+  width: 54px; height: 54px;
+  background: linear-gradient(135deg, rgba(107,62,27,0.4), rgba(212,168,83,0.15));
+  border: 1px solid var(--border-warm);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 20px;
+  transition: transform 0.3s;
+}
+.card:hover .card-icon { transform: scale(1.1) rotate(-5deg); }
+
+/* ═══════════════════════════════════════════════
+   ████ PAGE 1 — HOME ████
+═══════════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 120px 32px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(212,168,83,0.06);
+  animation: ringPulse 8s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  0%,100% { transform:translate(-50%,-50%) scale(1); opacity:0.5; }
+  50%      { transform:translate(-50%,-50%) scale(1.05); opacity:0.8; }
+}
+.hero-inner { max-width: 1160px; margin: 0 auto; width: 100%; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(212,168,83,0.1); border: 1px solid rgba(212,168,83,0.25);
+  border-radius: 100px; padding: 6px 16px 6px 8px;
+  font-size: 0.78rem; font-weight: 600; color: var(--gold);
+  margin-bottom: 32px; animation: badgeFade 0.8s ease 0.2s both;
+}
+@keyframes badgeFade { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+.badge-dot { width:8px;height:8px;background:var(--gold);border-radius:50%;animation:pulseDot 2s ease infinite; }
+@keyframes pulseDot {0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:0.6}}
+
+.hero h1 {
+  animation: heroReveal 1s ease 0.4s both;
+}
+@keyframes heroReveal { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+.hero-sub {
+  margin-top: 24px; max-width: 580px;
+  font-size: 1.05rem; color: var(--text-dim); line-height: 1.75;
+  animation: heroReveal 1s ease 0.6s both;
+}
+.hero-actions {
+  margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap;
+  animation: heroReveal 1s ease 0.8s both;
+}
+.hero-stats {
+  margin-top: 70px; display: flex; gap: 48px; flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 40px;
+  animation: heroReveal 1s ease 1s both;
+}
+.hero-stat-num {
+  font-family: var(--display); font-size: 2.5rem; font-weight: 600;
+  color: var(--gold); display: block; line-height:1;
+}
+.hero-stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+/* Typewriter */
+.typewriter-wrap {
+  overflow: hidden; display: inline-block;
+}
+.typewriter {
+  display: inline-block;
+  color: var(--gold); font-style: italic;
+  border-right: 2px solid var(--gold);
+  white-space: nowrap; overflow: hidden;
+  animation: blink 0.8s step-end infinite;
+  min-width: 2px;
+}
+@keyframes blink { 0%,100%{border-color:var(--gold)} 50%{border-color:transparent} }
+
+/* Floating code snippet */
+.hero-code-float {
+  position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+  width: 380px;
+  animation: floatCode 6s ease-in-out infinite, codeReveal 1.2s ease 1.2s both;
+  display: none;
+}
+@media (min-width: 1100px) { .hero-code-float { display:block; } }
+@keyframes floatCode {
+  0%,100%{transform:translateY(-50%) rotate(-1deg);}
+  50%{transform:translateY(-53%) rotate(0.5deg);}
+}
+@keyframes codeReveal { from{opacity:0;transform:translateY(-40%) translateX(40px)} to{opacity:1;transform:translateY(-50%)} }
+
+.code-card {
+  background: rgba(26,10,3,0.92);
+  border: 1px solid var(--border-warm);
+  border-radius: 14px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,168,83,0.05);
+  backdrop-filter: blur(20px);
+}
+.code-topbar {
+  background: rgba(74,32,16,0.5);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.dot { width:10px;height:10px;border-radius:50%; }
+.dot-r{background:#ff5f57}.dot-y{background:#ffbd2e}.dot-g{background:#28c840}
+.code-title { font-family:var(--mono); font-size:0.65rem; color:var(--text-muted); margin-left:auto; letter-spacing:1px; }
+.code-body { padding: 20px; font-family: var(--mono); font-size: 0.72rem; line-height: 1.8; }
+.c-k{color:#cf9f72}.c-s{color:#b5cea8}.c-v{color:#9cdcfe}.c-c{color:#6a9955}.c-t{color:#d7ba7d}
+
+/* ═══════════════════════════════════════════════
+   ████ PAGE 2 — HOW IT WORKS ████
+═══════════════════════════════════════════════ */
+.how-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center; margin-top: 60px;
+}
+.how-steps { display: flex; flex-direction: column; gap: 0; }
+.step {
+  display: flex; gap: 24px; align-items: flex-start;
+  padding: 28px 0;
+  border-left: 2px solid var(--border);
+  padding-left: 36px; position: relative;
+  transition: all 0.3s;
+}
+.step:hover { border-left-color: var(--gold); }
+.step-num {
+  position: absolute; left: -20px; top: 30px;
+  width: 38px; height: 38px;
+  background: var(--roast); border: 2px solid var(--border);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted);
+  transition: all 0.3s;
+}
+.step:hover .step-num {
+  background: var(--brown); border-color: var(--gold); color: var(--gold);
+}
+.step-icon { font-size: 1.8rem; flex-shrink: 0; margin-top: 2px; }
+.step-title { font-family: var(--display); font-size: 1.3rem; font-weight: 600; color: var(--cream); margin-bottom: 6px; }
+.step-desc { font-size: 0.88rem; color: var(--text-dim); line-height: 1.7; }
+
+.how-visual {
+  background: linear-gradient(145deg, rgba(74,32,16,0.4), rgba(26,10,3,0.6));
+  border: 1px solid var(--border-warm);
+  border-radius: 20px; padding: 32px;
+  position: sticky; top: 100px;
+}
+.how-visual-title { font-family:var(--mono); font-size:0.65rem; letter-spacing:2px; color:var(--gold); margin-bottom:20px; text-transform:uppercase; }
+.pipeline {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pipe-step {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(26,10,3,0.6);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 18px;
+  transition: all 0.3s; cursor: default;
+}
+.pipe-step:hover {
+  border-color: var(--border-warm);
+  background: rgba(107,62,27,0.2);
+  transform: translateX(6px);
+}
+.pipe-icon { font-size: 1.1rem; flex-shrink:0; }
+.pipe-label { font-family:var(--mono); font-size:0.75rem; color:var(--text-dim); }
+.pipe-arrow { text-align:center; color:var(--text-muted); font-size:0.8rem; }
+
+@media (max-width:900px) {
+  .how-grid { grid-template-columns:1fr; gap:40px; }
+  .how-visual { position:static; }
+}
+
+/* ═══════════════════════════════════════════════
+   ████ PAGE 3 — FEATURES ████
+═══════════════════════════════════════════════ */
+.features-header { text-align: center; max-width: 600px; margin: 0 auto 64px; }
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.feature-card {
+  background: linear-gradient(145deg, rgba(46,18,8,0.7) 0%, rgba(26,10,3,0.5) 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 32px 28px;
+  transition: all 0.4s ease; position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: scaleX(0); transition: transform 0.4s;
+}
+.feature-card:hover::before { transform: scaleX(1); }
+.feature-card:hover {
+  border-color: rgba(212,168,83,0.25);
+  transform: translateY(-8px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 0 40px rgba(107,62,27,0.15);
+}
+.feature-card.featured {
+  background: linear-gradient(145deg, rgba(107,62,27,0.35), rgba(74,32,16,0.5));
+  border-color: var(--border-warm);
+  grid-row: span 1;
+}
+.feature-card.large {
+  grid-column: span 2;
+  display: flex; gap: 28px; align-items: flex-start;
+}
+.f-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+.f-title { font-family:var(--display); font-size:1.25rem; font-weight:600; color:var(--cream); margin-bottom:10px; }
+.f-desc { font-size:0.85rem; color:var(--text-dim); line-height:1.7; }
+.f-tag {
+  display: inline-block; margin-top: 14px;
+  font-family:var(--mono); font-size:0.62rem; letter-spacing:1.5px;
+  background:rgba(212,168,83,0.1); border:1px solid rgba(212,168,83,0.2);
+  color:var(--gold); padding:4px 10px; border-radius:4px; text-transform:uppercase;
+}
+
+@media (max-width:900px) {
+  .features-grid { grid-template-columns:1fr 1fr; }
+  .feature-card.large { grid-column:span 2; flex-direction:column; }
+}
+@media (max-width:600px) {
+  .features-grid { grid-template-columns:1fr; }
+  .feature-card.large { grid-column:span 1; }
+}
+
+/* ═══════════════════════════════════════════════
+   ████ PAGE 4 — EXAMPLE OUTPUT ████
+═══════════════════════════════════════════════ */
+.example-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; margin-top: 60px; align-items: start; }
+.example-input textarea {
+  width: 100%;
+  background: rgba(26,10,3,0.7); border: 1px solid var(--border-warm);
+  border-radius: 12px; padding: 20px; color: var(--text);
+  font-family: var(--body); font-size: 0.9rem; line-height: 1.7;
+  resize: none; min-height: 180px; outline: none;
+  transition: border-color 0.3s;
+}
+.example-input textarea:focus { border-color: var(--gold); }
+.example-input label { display:block; font-family:var(--mono); font-size:0.65rem; letter-spacing:2px; color:var(--text-muted); margin-bottom:10px; text-transform:uppercase; }
+.run-btn {
+  width: 100%; margin-top: 16px; justify-content: center;
+  font-size: 0.9rem; padding: 16px;
+}
+
+.output-tabs { display:flex; gap:4px; margin-bottom:0; border-bottom:1px solid var(--border); }
+.out-tab {
+  background:none; border:none; cursor:pointer;
+  font-family:var(--mono); font-size:0.7rem; letter-spacing:0.5px;
+  color:var(--text-muted); padding:10px 18px;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s;
+}
+.out-tab:hover { color:var(--text-dim); }
+.out-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+
+.output-panel { display:none; }
+.output-panel.active { display:block; animation: panelFade 0.3s ease; }
+@keyframes panelFade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+.output-box {
+  background: rgba(10,4,0,0.9); border: 1px solid var(--border);
+  border-radius: 0 0 12px 12px; overflow: hidden;
+}
+.output-topbar {
+  background: rgba(46,18,8,0.7); padding: 10px 16px;
+  display: flex; align-items:center; gap:8px;
+  border-bottom: 1px solid var(--border);
+}
+.out-lang { font-family:var(--mono); font-size:0.62rem; color:var(--text-muted); letter-spacing:1px; text-transform:uppercase; margin-right:auto; }
+.copy-mini {
+  background:rgba(212,168,83,0.08); border:1px solid var(--border);
+  color:var(--text-muted); font-family:var(--mono); font-size:0.62rem;
+  padding:3px 10px; border-radius:4px; cursor:pointer; letter-spacing:0.5px;
+  transition:all 0.2s;
+}
+.copy-mini:hover { border-color:var(--gold); color:var(--gold); }
+.code-area { padding:22px; font-family:var(--mono); font-size:0.73rem; line-height:1.85; overflow-x:auto; white-space:pre; color:#c9d1d9; }
+
+/* SQL colors */
+.k{color:#cf9f72}.t{color:#9cdcfe}.s{color:#ce9178}.n{color:#d7ba7d}.c{color:#6a9955}.p{color:#dcdcaa}
+
+.schema-cards-mini { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:20px; }
+.sc-mini { background:rgba(26,10,3,0.8); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.sc-head { background:rgba(107,62,27,0.3); border-bottom:1px solid var(--border); padding:10px 14px; font-family:var(--mono); font-size:0.72rem; color:var(--gold); font-weight:500; }
+.sc-row { padding:7px 14px; border-bottom:1px solid rgba(255,255,255,0.04); font-family:var(--mono); font-size:0.67rem; display:flex; justify-content:space-between; color:var(--text-dim); }
+.sc-row:last-child{border-bottom:none}
+.sc-type{color:#9cdcfe; font-size:0.62rem}
+.sc-badge{font-size:0.55rem;padding:1px 5px;border-radius:3px;background:rgba(212,168,83,0.15);color:var(--gold);border:1px solid rgba(212,168,83,0.3);}
+
+@media (max-width:900px) {
+  .example-layout { grid-template-columns:1fr; }
+}
+
+/* Loading animation */
+.generating {
+  padding: 40px 20px; text-align:center;
+  font-family:var(--mono); font-size:0.78rem; color:var(--text-muted);
+  display:none;
+}
+.gen-dots span {
+  display:inline-block; width:6px;height:6px;border-radius:50%;
+  background:var(--gold); margin:0 3px;
+  animation:genDot 1.2s ease-in-out infinite;
+}
+.gen-dots span:nth-child(2){animation-delay:0.2s}
+.gen-dots span:nth-child(3){animation-delay:0.4s}
+@keyframes genDot{0%,80%,100%{transform:scale(0.4);opacity:0.3}40%{transform:scale(1);opacity:1}}
+
+/* ═══════════════════════════════════════════════
+   ████ PAGE 5 — CONTACT ████
+═══════════════════════════════════════════════ */
+.contact-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:60px; margin-top:60px; align-items:start; }
+.contact-form-card {
+  background:linear-gradient(145deg, rgba(46,18,8,0.8), rgba(26,10,3,0.6));
+  border:1px solid var(--border-warm); border-radius:20px; padding:40px;
+}
+.form-field { margin-bottom:20px; }
+.form-field label { display:block; font-family:var(--mono); font-size:0.65rem; letter-spacing:2px; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; }
+.form-field input,
+.form-field textarea,
+.form-field select {
+  width:100%; background:rgba(10,4,0,0.6); border:1px solid var(--border);
+  border-radius:10px; padding:13px 16px; color:var(--text);
+  font-family:var(--body); font-size:0.88rem; outline:none; resize:none;
+  transition:all 0.3s;
+}
+.form-field input:focus,
+.form-field textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,168,83,0.1); }
+.form-field textarea { min-height:130px; }
+.form-submit { width:100%; justify-content:center; padding:16px; font-size:0.9rem; }
+
+.contact-info { padding-top: 10px; }
+.contact-info h3 { font-family:var(--display); font-size:2rem; font-weight:600; color:var(--cream); margin-bottom:16px; }
+.contact-info p { font-size:0.9rem; color:var(--text-dim); line-height:1.75; margin-bottom:36px; }
+.contact-detail {
+  display:flex; gap:16px; align-items:flex-start;
+  padding:20px 0; border-bottom:1px solid var(--border);
+}
+.detail-icon {
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(107,62,27,0.3); border:1px solid var(--border-warm);
+  display:flex;align-items:center;justify-content:center; font-size:1.1rem;
+  flex-shrink:0;
+}
+.detail-label { font-family:var(--mono); font-size:0.65rem; letter-spacing:1px; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase; }
+.detail-val { font-size:0.88rem; color:var(--cream); }
+
+.form-success {
+  display:none; text-align:center; padding:40px 20px;
+}
+.form-success .check { font-size:3rem; margin-bottom:16px; }
+.form-success h4 { font-family:var(--display); font-size:1.6rem; color:var(--gold); margin-bottom:8px; }
+.form-success p { color:var(--text-dim); font-size:0.88rem; }
+
+@media (max-width:900px) { .contact-grid{grid-template-columns:1fr;gap:40px} }
+
+/* ═══════════════════════════════════════════════
+   ████ PAGE 6 — ABOUT ████
+═══════════════════════════════════════════════ */
+.about-hero {
+  text-align:center; padding:120px 32px 60px;
+  position:relative;
+}
+.about-sub { max-width:560px; margin:20px auto 0; font-size:1rem; color:var(--text-dim); line-height:1.75; }
+.mission-block {
+  background:linear-gradient(135deg, rgba(107,62,27,0.2), rgba(74,32,16,0.3));
+  border:1px solid var(--border-warm); border-radius:20px;
+  padding:48px; margin:60px 0; text-align:center;
+  position:relative; overflow:hidden;
+}
+.mission-block::before {
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.mission-text {
+  font-family:var(--display); font-size:clamp(1.3rem,3vw,1.9rem);
+  font-weight:400; font-style:italic; color:var(--cream);
+  line-height:1.5; max-width:720px; margin:0 auto;
+}
+.team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:60px 0; }
+.team-card {
+  background:rgba(46,18,8,0.7); border:1px solid var(--border);
+  border-radius:16px; padding:28px; text-align:center;
+  transition:all 0.4s ease;
+}
+.team-card:hover { border-color:var(--border-warm); transform:translateY(-6px); }
+.team-avatar {
+  width:72px;height:72px; border-radius:50%; margin:0 auto 16px;
+  background:linear-gradient(135deg, var(--brown), var(--caramel));
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--display); font-size:1.6rem; font-weight:600; color:var(--cream);
+  border:2px solid var(--border-warm);
+  box-shadow:0 8px 24px rgba(107,62,27,0.3);
+}
+.team-name { font-family:var(--display); font-size:1.1rem; font-weight:600; color:var(--cream); }
+.team-role { font-family:var(--mono); font-size:0.65rem; color:var(--gold); letter-spacing:1px; text-transform:uppercase; margin:4px 0 10px; }
+.team-bio { font-size:0.8rem; color:var(--text-dim); line-height:1.6; }
+
+.values-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+.value-card { display:flex; gap:20px; align-items:flex-start; }
+.value-icon { font-size:1.6rem; flex-shrink:0; }
+.value-title { font-family:var(--display); font-size:1.1rem; font-weight:600; color:var(--cream); margin-bottom:4px; }
+.value-desc { font-size:0.82rem; color:var(--text-dim); line-height:1.6; }
+
+.tech-badges { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.tech-badge {
+  background:rgba(107,62,27,0.2); border:1px solid var(--border-warm);
+  color:var(--caramel); font-family:var(--mono); font-size:0.68rem;
+  padding:6px 14px; border-radius:6px; letter-spacing:0.5px;
+}
+
+@media (max-width:768px) {
+  .team-grid{grid-template-columns:1fr 1fr}
+  .values-grid{grid-template-columns:1fr}
+}
+@media (max-width:500px) {
+  .team-grid{grid-template-columns:1fr}
+}
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer {
+  position:relative;z-index:1;
+  background:rgba(10,4,0,0.8); border-top:1px solid var(--border);
+  padding:40px 32px; text-align:center;
+  font-family:var(--mono); font-size:0.68rem; color:var(--text-muted);
+  letter-spacing:0.5px;
+}
+footer span { color:var(--gold); }
+
+/* ═══════════════════════════════════════════════
+   NOTIFICATION
+═══════════════════════════════════════════════ */
+.toast {
+  position:fixed; bottom:28px; right:28px; z-index:9999;
+  background:var(--roast); border:1px solid var(--border-warm);
+  border-radius:12px; padding:14px 22px;
+  font-family:var(--mono); font-size:0.75rem; color:var(--gold);
+  transform:translateY(80px); opacity:0; transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ═══════════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════════ */
+.text-center{text-align:center}
+.text-gold{color:var(--gold)}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mt-32{margin-top:32px}
+.flex{display:flex}.gap-16{gap:16px}.items-center{align-items:center}.flex-wrap{flex-wrap:wrap}
+.w-full{width:100%}
+
+/* ─── Progress bar decorator ─── */
+.thin-bar { height:2px; background:linear-gradient(90deg, var(--espresso), var(--gold), var(--espresso)); margin:40px 0; opacity:0.4; }
+
+/* ═══════════════════════════════════════════════
+   ████ INNOVATIVE ENHANCEMENTS ████
+═══════════════════════════════════════════════ */
+
+/* ── Custom cursor glow ── */
+#cursor-glow {
+  width: 320px; height: 320px;
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle, rgba(212,168,83,0.055) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  transition: left 0.1s ease, top 0.1s ease;
+}
+
+/* ── Animated shimmer top border on nav ── */
+nav { position: relative; }
+nav::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--caramel), var(--gold), transparent);
+  background-size: 200% 100%;
+  animation: navShimmer 4s linear infinite;
+}
+@keyframes navShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── Hero badge pulse glow ── */
+@keyframes badgeGlow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(212,168,83,0); }
+  50% { box-shadow: 0 0 18px 3px rgba(212,168,83,0.2); }
+}
+.hero-badge { animation: badgeFade 0.8s ease 0.2s both, badgeGlow 3s ease-in-out 1.2s infinite; }
+
+/* ── Scan-line effect on floating code card ── */
+.code-card { position: relative; overflow: hidden; }
+.code-card::after {
+  content: '';
+  position: absolute; left: 0; right: 0; height: 50px;
+  background: linear-gradient(to bottom, transparent, rgba(212,168,83,0.04), transparent);
+  animation: scanLine 4s linear infinite;
+  pointer-events: none;
+}
+@keyframes scanLine { 0%{top:-50px} 100%{top:110%} }
+
+/* ── Neon shimmer underline on italic headings ── */
+.h-section em, .h-display em { position: relative; display: inline-block; }
+.h-section em::after, .h-display em::after {
+  content: '';
+  position: absolute; left: 0; bottom: -3px; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--caramel), var(--gold));
+  background-size: 200%;
+  border-radius: 2px;
+  animation: shimmerLine 2.5s linear infinite;
+  opacity: 0.65;
+}
+@keyframes shimmerLine { 0%{background-position:0%} 100%{background-position:200%} }
+
+/* ── Hero stat numbers — gradient text ── */
+.hero-stat-num {
+  background: linear-gradient(135deg, var(--gold), var(--caramel));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Stat items hover lift ── */
+.hero-stats > div {
+  padding: 12px 16px; border-radius: 12px;
+  transition: background 0.3s, transform 0.3s;
+  cursor: default;
+}
+.hero-stats > div:hover {
+  background: rgba(212,168,83,0.06);
+  transform: translateY(-4px);
+}
+
+/* ── Feature card hover aurora glow ── */
+.feature-card { position: relative; overflow: hidden; }
+.feature-card::after {
+  content: '';
+  position: absolute; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(212,168,83,0.07) 0%, transparent 70%);
+  top: -110px; right: -110px;
+  transition: all 0.5s ease; pointer-events: none;
+}
+.feature-card:hover::after { top: -20px; right: -20px; }
+
+/* ── Shimmer sweep on run button hover ── */
+.run-btn { position: relative; overflow: hidden; }
+.run-btn::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.55s;
+  pointer-events: none;
+}
+.run-btn:hover::after { transform: translateX(100%); }
+
+/* ── Step hover background tint ── */
+.step:hover {
+  background: linear-gradient(90deg, rgba(212,168,83,0.04), transparent);
+  border-radius: 0 8px 8px 0;
+}
+
+/* ── Toast gold left accent ── */
+.toast { border-left: 3px solid var(--gold); }
+
+/* ── Input glow on focus ── */
+.example-input textarea:focus {
+  box-shadow: 0 0 0 3px rgba(212,168,83,0.12), 0 0 20px rgba(212,168,83,0.06);
+}
+
+/* ── Code area top shimmer line ── */
+.output-box { position: relative; }
+.output-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,168,83,0.28), transparent);
+  pointer-events: none;
+}
+
+/* ── Team avatar glow pulse ── */
+@keyframes avatarPulse {
+  0%,100% { box-shadow: 0 8px 24px rgba(107,62,27,0.3); }
+  50% { box-shadow: 0 8px 36px rgba(212,168,83,0.28); }
+}
+.team-avatar { animation: avatarPulse 3.5s ease-in-out infinite; }
+
+/* ── Page-enter flash overlay ── */
+@keyframes pageFlash { 0%{opacity:0.35} 100%{opacity:0} }
+.page.active::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 500;
+  background: linear-gradient(135deg, rgba(26,10,3,0.7), rgba(107,62,27,0.2), rgba(26,10,3,0.7));
+  opacity: 0; pointer-events: none;
+  animation: pageFlash 0.55s ease forwards;
+}
+
+/* ── Marquee fade edges ── */
+.marquee-wrap {
+  position: relative; overflow: hidden;
+}
+.marquee-wrap::before,
+.marquee-wrap::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2; pointer-events: none;
+}
+.marquee-wrap::before { left: 0; background: linear-gradient(to right, var(--espresso), transparent); }
+.marquee-wrap::after  { right: 0; background: linear-gradient(to left, var(--espresso), transparent); }
+
+/* ── Pipe step animated left border ── */
+.pipe-step { border-left: 2px solid transparent; transition: border-color 0.3s, background 0.3s, transform 0.3s; }
+.pipe-step:hover { border-left-color: var(--gold); }
+
+/* ── Mission block shimmer ── */
+.mission-block::after {
+  content: '';
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* ── Eyebrow with animated dot ── */
+.eyebrow::before { animation: eyebrowGrow 1s ease both; }
+@keyframes eyebrowGrow { from{width:0;opacity:0} to{width:28px;opacity:1} }
+
+/* ── Card subtle inner glow on hover ── */
+.card:hover {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4),
+              0 0 0 1px rgba(212,168,83,0.08),
+              inset 0 1px 0 rgba(212,168,83,0.06);
+}
+
+/* ── Stagger delays ── */
+.reveal-delay-1 { transition-delay: 0.15s; }
+.reveal-delay-2 { transition-delay: 0.3s; }
+.reveal-delay-3 { transition-delay: 0.45s; }
+.reveal-delay-4 { transition-delay: 0.6s; }
+</style>
+</head>
+<body>
+
+<!-- ░░░░ CURSOR GLOW ░░░░ -->
+<div id="cursor-glow"></div>
+
+<!-- ░░░░ PARTICLES ░░░░ -->
+<div id="particles"></div>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav id="mainNav">
+  <div class="nav-logo" onclick="goTo('home')">
+    <div class="logo-gem">M</div>
+    <span class="logo-text">MODEL<span>CONVERTER</span> AI</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="goTo('home')" id="nav-home" class="active">Home</a></li>
+    <li><a href="#" onclick="goTo('how')" id="nav-how">How It Works</a></li>
+    <li><a href="#" onclick="goTo('features')" id="nav-features">Features</a></li>
+    <li><a href="#" onclick="goTo('example')" id="nav-example">Example Output</a></li>
+    <li><a href="#" onclick="goTo('contact')" id="nav-contact">Contact</a></li>
+    <li><a href="#" onclick="goTo('about')" id="nav-about">About</a></li>
+    <li><a href="#" onclick="goTo('example')" class="nav-cta">Try Free →</a></li>
+  </ul>
+  <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="goTo('home');toggleMobileMenu()">Home</a>
+  <a href="#" onclick="goTo('how');toggleMobileMenu()">How It Works</a>
+  <a href="#" onclick="goTo('features');toggleMobileMenu()">Features</a>
+  <a href="#" onclick="goTo('example');toggleMobileMenu()">Example Output</a>
+  <a href="#" onclick="goTo('contact');toggleMobileMenu()">Contact</a>
+  <a href="#" onclick="goTo('about');toggleMobileMenu()">About</a>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 1 — HOME
+════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <!-- Decorative rings -->
+    <div class="hero-bg-ring" style="width:600px;height:600px;left:60%;top:50%"></div>
+    <div class="hero-bg-ring" style="width:900px;height:900px;left:65%;top:50%;animation-delay:2s"></div>
+
+    <!-- Floating Code Card -->
+    <div class="hero-code-float">
+      <div class="code-card">
+        <div class="code-topbar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="code-title">schema.sql</span>
+        </div>
+        <div class="code-body">
+<span class="c-c">-- Auto-generated by ModelConverter AI</span>
+<span class="c-k">CREATE TABLE</span> <span class="c-v">customers</span> (
+  id          <span class="c-t">UUID</span> <span class="c-k">PRIMARY KEY</span>,
+  name        <span class="c-t">VARCHAR</span>(150) <span class="c-k">NOT NULL</span>,
+  email       <span class="c-t">VARCHAR</span>(255) <span class="c-k">UNIQUE</span>,
+  created_at  <span class="c-t">TIMESTAMPTZ</span> <span class="c-k">DEFAULT</span> <span class="c-s">now</span>()
+);
+
+<span class="c-k">CREATE TABLE</span> <span class="c-v">orders</span> (
+  id          <span class="c-t">UUID</span> <span class="c-k">PRIMARY KEY</span>,
+  customer_id <span class="c-t">UUID</span> <span class="c-k">REFERENCES</span> customers,
+  total       <span class="c-t">DECIMAL</span>(12,2) <span class="c-k">NOT NULL</span>,
+  status      <span class="c-t">order_status</span> <span class="c-k">DEFAULT</span> <span class="c-s">'pending'</span>
+);
+
+<span class="c-c">-- Index for performance</span>
+<span class="c-k">CREATE INDEX</span> idx_orders_customer
+  <span class="c-k">ON</span> orders(customer_id, created_at);
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <div class="badge-dot"></div>
+        Now live — Production-ready schema generation
+      </div>
+      <h1 class="h-display">
+        TURN PLAIN ENGLISH<br>
+        INTO<br>
+        <div class="typewriter-wrap">
+          <span class="typewriter" id="typewriter-text">DATABASE SCHEMAS.</span>
+        </div>
+      </h1>
+      <p class="hero-sub">ModelConverter AI reads your business description and instantly produces normalized database schemas, SQL queries, migration scripts, and full data access layer code — ready to ship.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary btn-arrow" onclick="goTo('example')">Try It Live </a>
+        <a href="#" class="btn btn-outline" onclick="goTo('how')">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-num">3NF</span>
+          <div class="hero-stat-label">BCNF Normalization</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">6+</span>
+          <div class="hero-stat-label">Output Formats</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">~8s</span>
+          <div class="hero-stat-label">Avg Generation Time</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">ORM</span>
+          <div class="hero-stat-label">DAL + Migrations</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee strip -->
+  <div style="background:rgba(107,62,27,0.15);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 0;position:relative;z-index:1">
+    <div class="marquee-wrap">
+    <div style="display:flex;gap:48px;animation:marquee 22s linear infinite;white-space:nowrap">
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ PostgreSQL</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ MySQL</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ SQLite</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ SQL Server</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ Prisma ORM</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ SQLAlchemy</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ Sequelize</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ Hibernate</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ Flyway</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ Laravel Eloquent</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ ACID Compliant</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ PostgreSQL</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ MySQL</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ SQLite</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ Prisma ORM</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px">✦ SQLAlchemy</span>
+    </div>
+    </div>
+  </div>
+
+  <!-- CTA Section -->
+  <section class="section" style="position:relative;z-index:1">
+    <div class="container text-center">
+      <div class="reveal">
+        <div class="eyebrow">Why ModelConverter AI</div>
+        <h2 class="h-section">The smartest path from<br><em>idea to database</em></h2>
+        <p style="max-width:500px;margin:20px auto 0;color:var(--text-dim);line-height:1.75;font-size:0.95rem">Stop spending hours manually designing schemas. Describe your business in plain English and let AI handle the architecture, constraints, and optimization.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px" class="reveal">
+        <div class="card text-center reveal-delay-1">
+          <div style="font-size:2.5rem;margin-bottom:14px">⚡</div>
+          <div style="font-family:var(--display);font-size:1.2rem;font-weight:600;color:var(--cream);margin-bottom:8px">Instant Output</div>
+          <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">Full production schema in under 10 seconds from a plain-English description.</div>
+        </div>
+        <div class="card text-center reveal-delay-2">
+          <div style="font-size:2.5rem;margin-bottom:14px">🔐</div>
+          <div style="font-family:var(--display);font-size:1.2rem;font-weight:600;color:var(--cream);margin-bottom:8px">ACID & BCNF</div>
+          <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">Every schema is normalized to 3NF/BCNF with integrity constraints auto-applied.</div>
+        </div>
+        <div class="card text-center reveal-delay-3">
+          <div style="font-size:2.5rem;margin-bottom:14px">🔄</div>
+          <div style="font-family:var(--display);font-size:1.2rem;font-weight:600;color:var(--cream);margin-bottom:8px">Migrations Too</div>
+          <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">Generates versioned UP/DOWN migration scripts for Flyway, Liquibase, or raw SQL.</div>
+        </div>
+      </div>
+      <div class="reveal" style="margin-top:48px">
+        <a href="#" class="btn btn-gold btn-arrow" onclick="goTo('example')">See Live Example </a>
+      </div>
+    </div>
+  </section>
+  <footer style="position:relative;z-index:1">
+    © 2025 <span>MODELCONVERTER AI</span> · Built for Hackathon · All rights reserved
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 2 — HOW IT WORKS
+════════════════════════════════════ -->
+<div class="page" id="page-how">
+  <div class="container section" style="padding-top:120px">
+    <div class="eyebrow reveal">The Process</div>
+    <h2 class="h-section reveal" style="max-width:500px">From words to<br>working <em>database</em></h2>
+    <div class="how-grid">
+      <div class="how-steps reveal">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-icon">📝</div>
+          <div>
+            <div class="step-title">Describe Your Business</div>
+            <div class="step-desc">Type your business requirements in plain English — no technical jargon required. Mention entities, relationships, and any rules like "a customer can have many orders."</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-icon">🧠</div>
+          <div>
+            <div class="step-title">AI Entity Extraction</div>
+            <div class="step-desc">ModelConverter AI identifies all entities, attributes, cardinalities, and data types. It applies normalization rules and detects junction tables for M:N relationships automatically.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-icon">🏗️</div>
+          <div>
+            <div class="step-title">Schema Generation</div>
+            <div class="step-desc">A complete normalized schema is produced — tables, primary keys, foreign keys, unique constraints, check constraints, and performance indexes all included.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-icon">⚙️</div>
+          <div>
+            <div class="step-title">SQL, DAL & Migrations</div>
+            <div class="step-desc">Beyond the schema, get optimized SQL queries, ORM models (Prisma, SQLAlchemy, Hibernate), and versioned migration scripts — everything to go from design to production.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">05</div>
+          <div class="step-icon">🚀</div>
+          <div>
+            <div class="step-title">Export & Deploy</div>
+            <div class="step-desc">Copy the generated code directly into your project. All output is production-ready with comments, error handling, and connection pooling configured.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="how-visual reveal">
+        <div class="how-visual-title">// Live Pipeline</div>
+        <div class="pipeline">
+          <div class="pipe-step">
+            <div class="pipe-icon">📄</div>
+            <div>
+              <div class="pipe-label">INPUT: Business Description</div>
+              <div style="font-family:var(--mono);font-size:0.62rem;color:var(--text-muted);margin-top:2px">"We run an online bookstore..."</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step">
+            <div class="pipe-icon">🤖</div>
+            <div>
+              <div class="pipe-label">AI: Entity Recognition</div>
+              <div style="font-family:var(--mono);font-size:0.62rem;color:var(--gold);margin-top:2px">books, authors, orders, customers...</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step">
+            <div class="pipe-icon">🔗</div>
+            <div>
+              <div class="pipe-label">Relationship Mapping</div>
+              <div style="font-family:var(--mono);font-size:0.62rem;color:var(--text-muted);margin-top:2px">author 1:M books, order M:N items</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step">
+            <div class="pipe-icon">✅</div>
+            <div>
+              <div class="pipe-label">Normalization (3NF/BCNF)</div>
+              <div style="font-family:var(--mono);font-size:0.62rem;color:var(--text-muted);margin-top:2px">Remove redundancy, add constraints</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step" style="border-color:var(--border-warm);background:rgba(107,62,27,0.2)">
+            <div class="pipe-icon">📦</div>
+            <div>
+              <div class="pipe-label" style="color:var(--gold)">OUTPUT: Full Production Bundle</div>
+              <div style="font-family:var(--mono);font-size:0.62rem;color:var(--caramel);margin-top:2px">SQL + DAL + Migrations + Docs</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="thin-bar"></div>
+        <div style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);line-height:1.8">
+          <div>⬡ Powered by Claude Sonnet AI</div>
+          <div>⬡ Supports PostgreSQL, MySQL, SQLite, MSSQL</div>
+          <div>⬡ Output ORM: Prisma, SQLAlchemy, Hibernate</div>
+          <div>⬡ 3NF → BCNF normalization enforced</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ornament reveal">✦ ✦ ✦</div>
+
+    <!-- FAQ quick -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px" class="reveal">
+      <div class="card">
+        <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:10px">Do I need to know SQL?</div>
+        <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">Not at all. You only need to describe your business in plain English. ModelConverter AI handles all SQL, indexing, and constraint logic.</div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:10px">Which databases are supported?</div>
+        <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">PostgreSQL, MySQL/MariaDB, SQLite, and SQL Server. You can select your engine before generating.</div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:10px">Is the output production-ready?</div>
+        <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">Yes. All code includes error handling, comments, connection pooling, and follows industry conventions for each ORM.</div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:10px">Can I modify the output?</div>
+        <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">Absolutely — the generated SQL and code are plain text. Copy them into your IDE and customize as needed.</div>
+      </div>
+    </div>
+  </div>
+  <footer style="position:relative;z-index:1;margin-top:40px">
+    © 2025 <span>MODELCONVERTER AI</span> · Built for Hackathon · All rights reserved
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 3 — FEATURES
+════════════════════════════════════ -->
+<div class="page" id="page-features">
+  <div class="container section" style="padding-top:120px">
+    <div class="features-header">
+      <div class="eyebrow reveal">Full Feature Suite</div>
+      <h2 class="h-section reveal">Everything you need,<br><em>nothing you don't</em></h2>
+      <p class="reveal" style="color:var(--text-dim);font-size:0.9rem;margin-top:16px;line-height:1.7">Six intelligent modules working together to produce complete, optimized database infrastructure from a single input.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card large card reveal">
+        <div>
+          <div class="f-icon">🧠</div>
+          <div class="f-title">AI-Powered Entity Recognition</div>
+          <div class="f-desc">Advanced language understanding extracts entities, attributes, relationships, cardinalities, and business rules from any natural language description. Identifies 1:1, 1:M, and M:N relationships with junction table generation.</div>
+          <span class="f-tag">Core Engine</span>
+        </div>
+        <div style="flex:1;min-width:180px">
+          <div style="background:rgba(10,4,0,0.6);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);line-height:1.8">
+            <div style="color:var(--gold);margin-bottom:8px">// Detected from input:</div>
+            <div>→ <span style="color:var(--caramel)">Customer</span> (id, name, email)</div>
+            <div>→ <span style="color:var(--caramel)">Order</span> (id, date, status)</div>
+            <div>→ <span style="color:var(--caramel)">Product</span> (id, sku, price)</div>
+            <div style="color:var(--text-muted)">Rel: Customer 1:M Order</div>
+            <div style="color:var(--text-muted)">Rel: Order M:N Product</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-card featured card reveal reveal-delay-1">
+        <div class="card-icon">⚙️</div>
+        <div class="f-title">Schema Generation</div>
+        <div class="f-desc">Full DDL with CREATE TABLE, primary and foreign keys, NOT NULL, UNIQUE, CHECK constraints, and performance indexes — engine-specific syntax.</div>
+        <span class="f-tag">PostgreSQL / MySQL / SQLite</span>
+      </div>
+
+      <div class="feature-card card reveal reveal-delay-2">
+        <div class="card-icon">📝</div>
+        <div class="f-title">Smart SQL Queries</div>
+        <div class="f-desc">Describe what data you need in English; get optimized SELECT, INSERT, UPDATE, DELETE, aggregation queries, views, and stored procedures.</div>
+        <span class="f-tag">Query Builder</span>
+      </div>
+
+      <div class="feature-card card reveal reveal-delay-1">
+        <div class="card-icon">🔄</div>
+        <div class="f-title">Migration Scripts</div>
+        <div class="f-desc">Versioned UP/DOWN migration files with full rollback support. Compatible with Flyway, Liquibase, or raw SQL execution. Wrapped in transactions for safety.</div>
+        <span class="f-tag">Flyway · Liquibase</span>
+      </div>
+
+      <div class="feature-card card reveal reveal-delay-2">
+        <div class="card-icon">💻</div>
+        <div class="f-title">Data Access Layer</div>
+        <div class="f-desc">Repository pattern code in Python (SQLAlchemy), Node.js (Prisma, Sequelize), Java (Hibernate), and PHP (Laravel Eloquent) with CRUD + search + pagination.</div>
+        <span class="f-tag">ORM · Repository Pattern</span>
+      </div>
+
+      <div class="feature-card card reveal reveal-delay-3">
+        <div class="card-icon">📊</div>
+        <div class="f-title">Performance Analysis</div>
+        <div class="f-desc">Index recommendations, query plan suggestions, N+1 detection, and scalability scoring for your schema — with actionable optimization advice.</div>
+        <span class="f-tag">Index Tuning · Query Plans</span>
+      </div>
+
+      <div class="feature-card large card reveal" style="background:linear-gradient(135deg,rgba(107,62,27,0.2),rgba(74,32,16,0.3));border-color:var(--border-warm)">
+        <div>
+          <div class="f-icon">🔐</div>
+          <div class="f-title">ACID & Normalization Compliance</div>
+          <div class="f-desc">Every output schema is verified against 1NF, 2NF, 3NF, and BCNF rules. Atomicity, Consistency, Isolation, and Durability are enforced through transactions and constraint design.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;flex:1;min-width:180px">
+          <div style="background:rgba(10,4,0,0.5);border:1px solid var(--border-warm);border-radius:8px;padding:12px;font-family:var(--mono);font-size:0.68rem">
+            <span style="color:var(--gold)">✓ Atomicity</span><br>
+            <span style="color:var(--text-muted)">Transactions wrap all writes</span>
+          </div>
+          <div style="background:rgba(10,4,0,0.5);border:1px solid var(--border-warm);border-radius:8px;padding:12px;font-family:var(--mono);font-size:0.68rem">
+            <span style="color:var(--gold)">✓ BCNF</span><br>
+            <span style="color:var(--text-muted)">No partial dependencies</span>
+          </div>
+          <div style="background:rgba(10,4,0,0.5);border:1px solid var(--border-warm);border-radius:8px;padding:12px;font-family:var(--mono);font-size:0.68rem">
+            <span style="color:var(--gold)">✓ Referential Integrity</span><br>
+            <span style="color:var(--text-muted)">FK constraints enforced</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer style="position:relative;z-index:1;margin-top:40px">
+    © 2025 <span>MODELCONVERTER AI</span> · Built for Hackathon · All rights reserved
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 4 — EXAMPLE OUTPUT
+════════════════════════════════════ -->
+<div class="page" id="page-example">
+  <div class="container section" style="padding-top:120px">
+    <div class="eyebrow reveal">Live Demo</div>
+    <h2 class="h-section reveal">See it <em>in action</em></h2>
+    <p class="reveal" style="color:var(--text-dim);font-size:0.9rem;margin-top:12px;max-width:500px;line-height:1.7">
+      Type your business requirements below and watch ModelConverter AI generate a complete database bundle in seconds.
+    </p>
+
+    <div class="example-layout" style="margin-top:48px">
+      <!-- Input -->
+      <div class="reveal">
+        <div class="example-input">
+          <label>Business Requirements</label>
+          <textarea id="biz-input" placeholder="Describe your business... e.g. We're building a hospital management system. We need to track doctors, patients, appointments, prescriptions, and billing..."></textarea>
+          <div class="field" style="margin-top:16px">
+            <label style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;color:var(--text-muted);display:block;margin-bottom:8px;text-transform:uppercase">🔑 Anthropic API Key <span style="color:#ff6b6b">*required</span></label>
+            <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." style="width:100%;background:rgba(26,10,3,0.7);border:1px solid rgba(212,168,83,0.4);border-radius:10px;padding:12px 16px;color:var(--text);font-family:var(--mono);font-size:0.82rem;outline:none;transition:all 0.3s" oninput="window.ANTHROPIC_API_KEY=this.value">
+            <div style="font-family:var(--mono);font-size:0.6rem;color:var(--text-muted);margin-top:6px">Your key is never stored or sent anywhere except directly to Anthropic.</div>
+          </div>
+          <div class="field" style="margin-top:16px">
+            <label style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;color:var(--text-muted);display:block;margin-bottom:8px;text-transform:uppercase">Database Engine</label>
+            <select id="ex-engine" style="width:100%;background:rgba(26,10,3,0.7);border:1px solid var(--border-warm);border-radius:10px;padding:12px 16px;color:var(--text);font-family:var(--body);font-size:0.88rem;outline:none">
+              <option>PostgreSQL</option>
+              <option>MySQL</option>
+              <option>SQLite</option>
+              <option>SQL Server</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-arrow run-btn" onclick="runDemo()">Generate Schema Bundle </button>
+          <button class="btn btn-outline" onclick="loadDemoExample()" style="width:100%;margin-top:10px;justify-content:center">Load Example</button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="reveal reveal-delay-2">
+        <div class="output-tabs">
+          <button class="out-tab active" onclick="switchOutTab(event,'schema')">Schema</button>
+          <button class="out-tab" onclick="switchOutTab(event,'sql')">SQL DDL</button>
+          <button class="out-tab" onclick="switchOutTab(event,'dal')">DAL Code</button>
+          <button class="out-tab" onclick="switchOutTab(event,'migration')">Migration</button>
+        </div>
+        <div class="output-box">
+
+          <!-- Generating animation -->
+          <div class="generating" id="gen-loader">
+            <div class="gen-dots"><span></span><span></span><span></span></div>
+            <div style="margin-top:12px">Generating your database bundle...</div>
+          </div>
+
+          <!-- Schema Cards -->
+          <div class="output-panel active" id="panel-schema">
+            <div class="schema-cards-mini" id="schema-mini-cards">
+              <div style="grid-column:span 2;padding:30px 20px 10px;font-family:var(--mono);font-size:0.75rem;color:var(--text-muted);text-align:center">
+                ← Enter requirements and click Generate
+              </div>
+            </div>
+          </div>
+
+          <!-- SQL DDL -->
+          <div class="output-panel" id="panel-sql">
+            <div class="output-topbar">
+              <span class="out-lang">SQL DDL</span>
+              <button class="copy-mini" onclick="copyOut('sql-code')">COPY</button>
+            </div>
+            <div class="code-area" id="sql-code">-- Schema will appear here after generation</div>
+          </div>
+
+          <!-- DAL -->
+          <div class="output-panel" id="panel-dal">
+            <div class="output-topbar">
+              <span class="out-lang">Python · SQLAlchemy</span>
+              <button class="copy-mini" onclick="copyOut('dal-code')">COPY</button>
+            </div>
+            <div class="code-area" id="dal-code"># DAL code will appear here after generation</div>
+          </div>
+
+          <!-- Migration -->
+          <div class="output-panel" id="panel-migration">
+            <div class="output-topbar">
+              <span class="out-lang">Migration — UP / DOWN</span>
+              <button class="copy-mini" onclick="copyOut('mig-code')">COPY</button>
+            </div>
+            <div class="code-area" id="mig-code">-- Migration will appear here after generation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer style="position:relative;z-index:1;margin-top:60px">
+    © 2025 <span>MODELCONVERTER AI</span> · Built for Hackathon · All rights reserved
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 5 — CONTACT
+════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="container section" style="padding-top:120px">
+    <div class="eyebrow reveal">Get In Touch</div>
+    <h2 class="h-section reveal">We'd love to <em>hear from you</em></h2>
+
+    <div class="contact-grid">
+      <div class="contact-form-card reveal">
+        <div id="contact-form-inner">
+          <h3 style="font-family:var(--display);font-size:1.5rem;font-weight:600;color:var(--cream);margin-bottom:24px">Send a Message</h3>
+          <div class="form-field">
+            <label>Your Name</label>
+            <input type="text" id="c-name" placeholder="Hema SJ">
+          </div>
+          <div class="form-field">
+            <label>Email Address</label>
+            <input type="email" id="c-email" placeholder="hema@example.com">
+          </div>
+          <div class="form-field">
+            <label>Subject</label>
+            <select id="c-subject">
+              <option>General Inquiry</option>
+              <option>Technical Support</option>
+              <option>Feature Request</option>
+              <option>Partnership</option>
+              <option>Hackathon Submission</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Message</label>
+            <textarea id="c-message" placeholder="Tell us what's on your mind..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-arrow form-submit" onclick="sendContact()">Send Message </button>
+        </div>
+        <div class="form-success" id="contact-success">
+          <div class="check">✉️</div>
+          <h4>Message Sent!</h4>
+          <p>Thank you for reaching out. We'll get back to you within 24 hours.</p>
+          <button class="btn btn-outline" onclick="resetForm()" style="margin-top:20px">Send Another</button>
+        </div>
+      </div>
+
+      <div class="contact-info reveal reveal-delay-2">
+        <h3>Let's build something<br><em style="font-family:var(--display);color:var(--gold)">great together.</em></h3>
+        <p>Whether you have questions about ModelConverter AI, want to report a bug, suggest a feature, or discuss a collaboration — we're here.</p>
+
+        <div class="contact-detail">
+          <div class="detail-icon">📧</div>
+          <div>
+            <div class="detail-label">Email</div>
+            <div class="detail-val">hello@modelconverter.ai</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="detail-icon">🐙</div>
+          <div>
+            <div class="detail-label">GitHub</div>
+            <div class="detail-val">github.com/modelconverter-ai</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="detail-icon">🏆</div>
+          <div>
+            <div class="detail-label">Hackathon Submission</div>
+            <div class="detail-val">Use subject: Hackathon Submission</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="detail-icon">⏰</div>
+          <div>
+            <div class="detail-label">Response Time</div>
+            <div class="detail-val">Within 24 hours</div>
+          </div>
+        </div>
+
+        <!-- Decorative card -->
+        <div style="margin-top:32px;background:linear-gradient(135deg,rgba(107,62,27,0.3),rgba(46,18,8,0.5));border:1px solid var(--border-warm);border-radius:14px;padding:24px">
+          <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:8px">🎯 Hackathon Submission</div>
+          <div style="font-size:0.82rem;color:var(--text-dim);line-height:1.7">Submit your GitHub repository link and project description via the contact form. Select "Hackathon Submission" as the subject.</div>
+          <button class="btn btn-outline" style="margin-top:16px;font-size:0.78rem;padding:10px 18px" onclick="goTo('about')">View Team →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer style="position:relative;z-index:1;margin-top:40px">
+    © 2025 <span>MODELCONVERTER AI</span> · Built for Hackathon · All rights reserved
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 6 — ABOUT
+════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <div style="position:relative;z-index:1">
+    <div class="about-hero reveal">
+      <div class="eyebrow">Our Story</div>
+      <h2 class="h-display">We believe database<br>design should be <em>effortless</em></h2>
+      <p class="about-sub">ModelConverter AI was born from a simple frustration — too much time spent manually translating business requirements into database schemas. We built the tool we always wished existed.</p>
+    </div>
+
+    <div class="container">
+      <div class="mission-block reveal">
+        <p class="mission-text">"The best database architecture is the one developers actually have time to design correctly — ModelConverter AI makes that possible for every team, regardless of experience."</p>
+      </div>
+
+      <div class="eyebrow reveal" style="justify-content:center;margin-bottom:12px">The Team</div>
+      <h3 class="h-section text-center reveal" style="margin-bottom:40px">Built by <em>passionate engineers</em></h3>
+
+      <div class="team-grid">
+        <div class="team-card reveal reveal-delay-1">
+          <div class="team-avatar">H</div>
+          <div class="team-name">Hema SJ</div>
+          <div class="team-role">Lead Developer & AI Architect</div>
+          <div class="team-bio">Computer Science student with a passion for databases, AI systems, and building tools that simplify complex workflows for developers.</div>
+        </div>
+        <div class="team-card reveal reveal-delay-2">
+          <div class="team-avatar">A</div>
+          <div class="team-name">Alex Kumar</div>
+          <div class="team-role">Backend & Schema Engine</div>
+          <div class="team-bio">Database specialist with deep expertise in normalization theory, query optimization, and distributed systems architecture.</div>
+        </div>
+        <div class="team-card reveal reveal-delay-3">
+          <div class="team-avatar">P</div>
+          <div class="team-name">Priya Nair</div>
+          <div class="team-role">UI/UX & Frontend</div>
+          <div class="team-bio">Design engineer focused on making complex technical tools beautiful and intuitive for users of all skill levels.</div>
+        </div>
+      </div>
+
+      <hr class="thin-bar reveal">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:60px 0" class="reveal">
+        <div>
+          <div class="eyebrow" style="margin-bottom:20px">Our Values</div>
+          <div class="values-grid">
+            <div class="value-card">
+              <div class="value-icon">⚡</div>
+              <div>
+                <div class="value-title">Speed</div>
+                <div class="value-desc">Every second saved on schema design is a second spent building features that matter.</div>
+              </div>
+            </div>
+            <div class="value-card">
+              <div class="value-icon">🎯</div>
+              <div>
+                <div class="value-title">Precision</div>
+                <div class="value-desc">Output that's correct by construction — normalized, constrained, and optimized.</div>
+              </div>
+            </div>
+            <div class="value-card">
+              <div class="value-icon">🌍</div>
+              <div>
+                <div class="value-title">Accessibility</div>
+                <div class="value-desc">Great database design should be available to everyone, not just experienced DBAs.</div>
+              </div>
+            </div>
+            <div class="value-card">
+              <div class="value-icon">🔓</div>
+              <div>
+                <div class="value-title">Openness</div>
+                <div class="value-desc">Built in the open, for the community, with no vendor lock-in ever.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:20px">Technology Stack</div>
+          <div class="card">
+            <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:8px">AI Layer</div>
+            <div class="tech-badges">
+              <span class="tech-badge">Claude Sonnet</span>
+              <span class="tech-badge">Anthropic API</span>
+              <span class="tech-badge">RAG Pipeline</span>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+            <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:8px">Database Support</div>
+            <div class="tech-badges">
+              <span class="tech-badge">PostgreSQL</span>
+              <span class="tech-badge">MySQL</span>
+              <span class="tech-badge">SQLite</span>
+              <span class="tech-badge">SQL Server</span>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+            <div style="font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:8px">ORM / DAL Output</div>
+            <div class="tech-badges">
+              <span class="tech-badge">Prisma</span>
+              <span class="tech-badge">SQLAlchemy</span>
+              <span class="tech-badge">Hibernate</span>
+              <span class="tech-badge">Sequelize</span>
+              <span class="tech-badge">Eloquent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA Banner -->
+      <div style="text-align:center;padding:60px 32px;background:linear-gradient(135deg,rgba(107,62,27,0.25),rgba(74,32,16,0.35));border:1px solid var(--border-warm);border-radius:20px;margin-bottom:60px" class="reveal">
+        <div style="font-family:var(--display);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:600;color:var(--cream);line-height:1.2;margin-bottom:20px">
+          Ready to convert your first<br><em style="color:var(--gold)">business idea?</em>
+        </div>
+        <p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:32px">No account required. Just describe your business and generate.</p>
+        <a href="#" class="btn btn-gold btn-arrow" onclick="goTo('example')">Try ModelConverter AI Free </a>
+      </div>
+    </div>
+
+    <footer style="position:relative;z-index:1">
+      © 2025 <span>MODELCONVERTER AI</span> · Built with ♥ for Hackathon · All rights reserved
+    </footer>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     STYLES (addons)
+═══════════════════════════════════════════ -->
+<style>
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+</style>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+/* ── PARTICLES ── */
+(function() {
+  const el = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 1.5;
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      animation-duration:${Math.random()*18+14}s;
+      animation-delay:${Math.random()*14}s;
+    `;
+    el.appendChild(p);
+  }
+})();
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+/* ── PAGE NAVIGATION ── */
+const pages = ['home','how','features','example','contact','about'];
+function goTo(id) {
+  pages.forEach(p => {
+    document.getElementById('page-'+p).classList.remove('active');
+    const navEl = document.getElementById('nav-'+p);
+    if(navEl) navEl.classList.remove('active');
+  });
+  document.getElementById('page-'+id).classList.add('active');
+  const navEl = document.getElementById('nav-'+id);
+  if(navEl) navEl.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(initReveal, 100);
+  return false;
+}
+
+/* ── MOBILE MENU ── */
+let mobileOpen = false;
+function toggleMobileMenu() {
+  mobileOpen = !mobileOpen;
+  const m = document.getElementById('mobileMenu');
+  m.style.display = mobileOpen ? 'flex' : 'none';
+}
+
+/* ── SCROLL REVEAL ── */
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  els.forEach(el => io.observe(el));
+}
+initReveal();
+
+/* ── OUTPUT TABS ── */
+function switchOutTab(event, tab) {
+  document.querySelectorAll('.out-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.output-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+/* ── TOAST ── */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ── COPY ── */
+function copyOut(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(() => toast('✓ Copied to clipboard'));
+}
+
+/* ── LOAD DEMO EXAMPLE ── */
+function loadDemoExample() {
+  document.getElementById('biz-input').value =
+`We are building an online library management system.
+
+1. MEMBERS: Users register with name, email, phone, membership type (basic/premium) and join date.
+
+2. BOOKS: Each book has title, ISBN, author name, genre, publisher, year published, total copies, and available copies.
+
+3. AUTHORS: Books belong to one or more authors. Authors have name, bio, and nationality.
+
+4. LOANS: Members borrow books. Track loan date, due date, return date, and fine amount if overdue.
+
+5. RESERVATIONS: Members can reserve books that are currently unavailable.
+
+6. FINES: Track overdue fines with amount, payment status, and payment date.
+
+7. CATEGORIES: Books belong to categories/genres with hierarchy support.`;
+  toast('✓ Example loaded');
+}
+
+/* ── MAIN DEMO GENERATION ── */
+async function runDemo() {
+  const req = document.getElementById('biz-input').value.trim();
+  const engine = document.getElementById('ex-engine').value;
+  if (!req) { toast('⚠ Please enter requirements first'); return; }
+  if (!window.ANTHROPIC_API_KEY || !window.ANTHROPIC_API_KEY.startsWith('sk-')) {
+    toast('⚠ Please enter your Anthropic API key first');
+    document.getElementById('api-key-input').focus();
+    document.getElementById('api-key-input').style.borderColor = '#ff6b6b';
+    setTimeout(() => document.getElementById('api-key-input').style.borderColor = 'rgba(212,168,83,0.4)', 2000);
+    return;
+  }
+
+  const loader = document.getElementById('gen-loader');
+  loader.style.display = 'block';
+  document.querySelectorAll('.output-panel').forEach(p => p.style.opacity = '0.3');
+
+  try {
+    // Generate schema JSON
+    const schemaRes = await callClaude(`Analyze these requirements and return ONLY valid JSON (no markdown):
+{
+  "entities": [
+    { "name": "TABLE_NAME", "fields": [{ "name": "col", "type": "SQL_TYPE", "badges": ["PK"|"FK"|"NN"|"UQ"] }] }
+  ]
+}
+
+Requirements: ${req}
+Engine: ${engine}
+Max 6 entities. Return ONLY JSON.`,
+      'You are a database architect. Return ONLY valid JSON, no markdown, no explanation.');
+
+    let parsed;
+    try {
+      parsed = JSON.parse(schemaRes.replace(/```json|```/g,'').trim());
+    } catch(e) {
+      parsed = { entities: [] };
+    }
+    renderSchemaMini(parsed.entities || []);
+
+    // Generate SQL DDL
+    const sqlRes = await callClaude(`Generate ${engine} CREATE TABLE statements for this system:
+${req}
+
+Include PK, FK, constraints, indexes. No markdown. Pure SQL only.`,
+      'Return only SQL DDL statements, no explanations, no markdown backticks.');
+    document.getElementById('sql-code').textContent = sqlRes;
+
+    // Generate DAL
+    const dalRes = await callClaude(`Generate Python SQLAlchemy ORM models and a repository class with CRUD methods for:
+${req.substring(0,400)}
+
+Include model classes, session management, and CRUD operations. Production-ready code.`,
+      'Return only Python code, no explanations outside comments.');
+    document.getElementById('dal-code').textContent = dalRes;
+
+    // Generate Migration
+    const migRes = await callClaude(`Generate a ${engine} database migration (UP and DOWN) for:
+${req.substring(0,300)}
+
+Separate UP and DOWN with --- DOWN MIGRATION ---. No markdown.`,
+      'Return only SQL migration scripts, no markdown.');
+    document.getElementById('mig-code').textContent = migRes;
+
+    toast('✓ Schema bundle generated successfully!');
+  } catch(err) {
+    const errMsg = err.message || 'Unknown error';
+    document.getElementById('sql-code').textContent = '-- Error: ' + errMsg;
+    document.getElementById('dal-code').textContent = '# Error: ' + errMsg;
+    document.getElementById('mig-code').textContent = '-- Error: ' + errMsg;
+    document.getElementById('schema-mini-cards').innerHTML =
+      `<div style="grid-column:span 2;padding:24px 20px;font-family:var(--mono);font-size:0.75rem;color:#ff8a80;text-align:center;line-height:1.8">
+        ⚠ Generation failed<br><span style="color:var(--text-muted)">${errMsg}</span>
+      </div>`;
+    toast('⚠ ' + errMsg);
+  }
+
+  loader.style.display = 'none';
+  document.querySelectorAll('.output-panel').forEach(p => p.style.opacity = '1');
+}
+
+function renderSchemaMini(entities) {
+  const container = document.getElementById('schema-mini-cards');
+  if (!entities.length) {
+    container.innerHTML = '<div style="grid-column:span 2;padding:20px;color:var(--text-muted);font-family:var(--mono);font-size:0.75rem;text-align:center">No entities found</div>';
+    return;
+  }
+  container.innerHTML = entities.map(e => `
+    <div class="sc-mini">
+      <div class="sc-head">⬡ ${e.name || 'Table'}</div>
+      ${(e.fields||[]).map(f => `
+        <div class="sc-row">
+          <span>${f.name||''}</span>
+          <div style="display:flex;gap:5px;align-items:center">
+            <span class="sc-type">${f.type||''}</span>
+            ${(f.badges||[]).map(b=>`<span class="sc-badge">${b}</span>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+async function callClaude(prompt, system = '') {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': window.ANTHROPIC_API_KEY || '',
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1500,
+      system: system || 'You are an expert database architect.',
+      messages: [{ role:'user', content:prompt }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `HTTP ${res.status}: ${res.statusText}`);
+  }
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  if (!data.content || !data.content[0]) throw new Error('Empty response from API');
+  return data.content[0].text;
+}
+
+/* ── CONTACT FORM ── */
+function sendContact() {
+  const name = document.getElementById('c-name').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  const msg = document.getElementById('c-message').value.trim();
+  if (!name || !email || !msg) { toast('⚠ Please fill in all required fields'); return; }
+  if (!email.includes('@')) { toast('⚠ Enter a valid email address'); return; }
+  document.getElementById('contact-form-inner').style.display = 'none';
+  document.getElementById('contact-success').style.display = 'block';
+  toast('✓ Message sent successfully!');
+}
+function resetForm() {
+  document.getElementById('c-name').value = '';
+  document.getElementById('c-email').value = '';
+  document.getElementById('c-message').value = '';
+  document.getElementById('contact-form-inner').style.display = 'block';
+  document.getElementById('contact-success').style.display = 'none';
+}
+
+/* ── CURSOR GLOW ── */
+(function() {
+  const glow = document.getElementById('cursor-glow');
+  if (!glow) return;
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+})();
+
+/* ── CYCLING TYPEWRITER ── */
+(function() {
+  const phrases = [
+    'DATABASE SCHEMAS.',
+    'SQL DDL SCRIPTS.',
+    'ORM MODELS.',
+    'MIGRATION FILES.',
+    'PRODUCTION-READY CODE.',
+    'DATA ACCESS LAYERS.',
+  ];
+  const el = document.getElementById('typewriter-text');
+  if (!el) return;
+  let phraseIndex = 0;
+  let charIndex = 0;
+  let deleting = false;
+  const SPEED_TYPE = 55, SPEED_DELETE = 30, PAUSE_END = 1800, PAUSE_START = 400;
+
+  function tick() {
+    const current = phrases[phraseIndex];
+    if (!deleting) {
+      el.textContent = current.slice(0, ++charIndex);
+      if (charIndex === current.length) {
+        deleting = true;
+        setTimeout(tick, PAUSE_END);
+        return;
+      }
+    } else {
+      el.textContent = current.slice(0, --charIndex);
+      if (charIndex === 0) {
+        deleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        setTimeout(tick, PAUSE_START);
+        return;
+      }
+    }
+    setTimeout(tick, deleting ? SPEED_DELETE : SPEED_TYPE);
+  }
+  // Start after initial delay
+  setTimeout(tick, 1400);
+  el.textContent = '';
+})();
+
+</script>
+</body>
+</html>
